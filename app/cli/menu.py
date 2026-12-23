@@ -123,8 +123,7 @@ def handle_generate_password() -> None:
     except ValueError:
         length = 16
 
-    if length < 4:
-        length = 4
+    length = max(length, 4)
 
     password = generate_password(length)
 

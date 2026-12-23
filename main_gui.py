@@ -1,5 +1,7 @@
 """Password Manager — GUI version built with PyQt6."""
 
+# PyQt6 is an optional GUI dependency (requirements-gui.txt).
+# pylint: disable=import-error
 import sys
 
 from PyQt6.QtCore import Qt
@@ -26,7 +28,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from app.config import VERSION, KEY_FILE
+from app.config import VERSION
 from app.crypto.key_manager import KeyFileError, load_or_create_key
 from app.crypto.encryption import EncryptionError, DecryptionError, init_fernet
 from app.database.connection import init_db
@@ -274,7 +276,7 @@ QLabel#infoLabel {
 # ── Sidebar Button ───────────────────────────────────────────────────────
 
 
-class SidebarButton(QPushButton):
+class SidebarButton(QPushButton):  # pylint: disable=too-few-public-methods
     """A checkable sidebar navigation button with custom styling."""
 
     def __init__(self, text: str, parent=None):
@@ -298,6 +300,7 @@ class AddPasswordWidget(QWidget):
         self.setup_ui()
 
     def setup_ui(self):
+        """Build the add-password form and controls."""
         layout = QVBoxLayout(self)
         layout.setSpacing(16)
         layout.setContentsMargins(40, 30, 40, 30)
@@ -357,23 +360,26 @@ class AddPasswordWidget(QWidget):
         layout.addStretch()
 
     def toggle_password_visibility(self, checked: bool):
+        """Show or mask the password field."""
         if checked:
             self.password_input.setEchoMode(QLineEdit.EchoMode.Normal)
         else:
             self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
 
     def update_strength(self, text: str):
+        """Update the strength indicator for the password field."""
         if not text:
             self.strength_label.setText("")
             self.strength_label.setObjectName("infoLabel")
             return
-        label, color, style_id = check_password_strength_gui(text)
+        label, _, style_id = check_password_strength_gui(text)
         self.strength_label.setText(f"Strength: {label}")
         self.strength_label.setObjectName(style_id)
         self.strength_label.style().unpolish(self.strength_label)
         self.strength_label.style().polish(self.strength_label)
 
     def save_password(self):
+        """Validate and save the new credential, then clear the form."""
         site = self.site_input.text().strip()
         username = self.username_input.text().strip()
         password = self.password_input.text()
@@ -390,6 +396,7 @@ class AddPasswordWidget(QWidget):
             self.status_callback("Password saved successfully")
 
     def clear_form(self):
+        """Reset all input fields and the strength indicator."""
         self.site_input.clear()
         self.username_input.clear()
         self.password_input.clear()
@@ -410,6 +417,7 @@ class PasswordListWidget(QWidget):
         self.load_passwords()
 
     def setup_ui(self):
+        """Build the table, buttons, and layout for the vault list."""
         layout = QVBoxLayout(self)
         layout.setSpacing(16)
         layout.setContentsMargins(40, 30, 40, 30)
@@ -482,6 +490,7 @@ class PasswordListWidget(QWidget):
         layout.addLayout(btn_layout)
 
     def load_passwords(self):
+        """Reload stored credentials into the table."""
         rows = self.service.list_all()
 
         # Vault rows are untrusted (a hostile/corrupt database may contain
@@ -501,6 +510,7 @@ class PasswordListWidget(QWidget):
             self.status_callback(f"Loaded {len(rows)} password(s)")
 
     def get_selected_id(self) -> int | None:
+        """Return the selected entry's numeric id, or None if invalid."""
         selected = self.table.currentRow()
         if selected < 0:
             return None
@@ -514,6 +524,7 @@ class PasswordListWidget(QWidget):
             return None
 
     def view_password(self):
+        """Show the decrypted details of the selected credential."""
         entry_id = self.get_selected_id()
         if entry_id is None:
             QMessageBox.information(self, "No Selection",
@@ -537,6 +548,7 @@ class PasswordListWidget(QWidget):
             )
 
     def edit_password(self):
+        """Open the edit dialog for the selected credential."""
         entry_id = self.get_selected_id()
         if entry_id is None:
             QMessageBox.information(self, "No Selection",
@@ -563,6 +575,7 @@ class PasswordListWidget(QWidget):
                     self.status_callback("Password updated successfully")
 
     def delete_password(self):
+        """Confirm and delete the selected credential."""
         entry_id = self.get_selected_id()
         if entry_id is None:
             QMessageBox.information(self, "No Selection",
@@ -589,6 +602,7 @@ class PasswordListWidget(QWidget):
 class EditPasswordDialog(QDialog):
     """Dialog for editing an existing credential."""
 
+    # pylint: disable-next=too-many-arguments,too-many-positional-arguments
     def __init__(self, entry_id: int, site: str, username: str,
                  password: str, svc: PasswordService, parent=None):
         super().__init__(parent)
@@ -599,6 +613,7 @@ class EditPasswordDialog(QDialog):
         self.setup_ui(site, username, password)
 
     def setup_ui(self, site: str, username: str, password: str):
+        """Build the edit form and dialog controls."""
         layout = QVBoxLayout(self)
         layout.setSpacing(16)
         layout.setContentsMargins(24, 24, 24, 24)
@@ -644,23 +659,26 @@ class EditPasswordDialog(QDialog):
         layout.addLayout(btn_layout)
 
     def toggle_password_visibility(self, checked: bool):
+        """Show or mask the password field."""
         if checked:
             self.password_input.setEchoMode(QLineEdit.EchoMode.Normal)
         else:
             self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
 
     def update_strength(self, text: str):
+        """Update the strength indicator for the password field."""
         if not text:
             self.strength_label.setText("")
             self.strength_label.setObjectName("infoLabel")
             return
-        label, color, style_id = check_password_strength_gui(text)
+        label, _, style_id = check_password_strength_gui(text)
         self.strength_label.setText(f"Strength: {label}")
         self.strength_label.setObjectName(style_id)
         self.strength_label.style().unpolish(self.strength_label)
         self.strength_label.style().polish(self.strength_label)
 
     def save_changes(self):
+        """Validate and save changes to the credential."""
         site = self.site_input.text().strip()
         username = self.username_input.text().strip()
         password = self.password_input.text()
@@ -686,6 +704,7 @@ class PasswordGeneratorWidget(QWidget):
         self.setup_ui()
 
     def setup_ui(self):
+        """Build the generator controls and password display."""
         layout = QVBoxLayout(self)
         layout.setSpacing(16)
         layout.setContentsMargins(40, 30, 40, 30)
@@ -751,11 +770,12 @@ class PasswordGeneratorWidget(QWidget):
         layout.addStretch()
 
     def generate_password(self):
+        """Generate and display a password of the chosen length."""
         length = self.length_spin.value()
         password = generate_password(length)
         self.password_display.setText(password)
 
-        label, color, style_id = check_password_strength_gui(password)
+        label, _, style_id = check_password_strength_gui(password)
         self.strength_label.setText(f"Strength: {label}")
         self.strength_label.setObjectName(style_id)
         self.strength_label.style().unpolish(self.strength_label)
@@ -765,6 +785,7 @@ class PasswordGeneratorWidget(QWidget):
             self.status_callback("Password generated")
 
     def copy_to_clipboard(self):
+        """Copy the generated password to the system clipboard."""
         password = self.password_display.text()
         if password and password != "Click 'Generate' to create a password":
             clipboard = QApplication.clipboard()
@@ -787,6 +808,7 @@ class MainWindow(QMainWindow):
         self.setup_ui()
 
     def setup_ui(self):
+        """Build the sidebar, page stack, and status bar."""
         central_widget = QWidget()
         central_widget.setObjectName("centralWidget")
         self.setCentralWidget(central_widget)
@@ -858,6 +880,7 @@ class MainWindow(QMainWindow):
         self.switch_page(0)
 
     def switch_page(self, index: int):
+        """Show the selected page and update sidebar button state."""
         self.stack.setCurrentIndex(index)
         for i, btn in enumerate(self.nav_buttons):
             btn.setChecked(i == index)
@@ -865,6 +888,7 @@ class MainWindow(QMainWindow):
             self.list_widget.load_passwords()
 
     def show_status(self, message: str):
+        """Show a temporary message in the status bar."""
         self.statusBar().showMessage(message, 5000)
 
 
@@ -872,13 +896,14 @@ class MainWindow(QMainWindow):
 
 
 def main():
+    """Launch the PyQt6 password manager GUI."""
     app = QApplication(sys.argv)
     app.setStyleSheet(STYLESHEET)
 
     font = QFont("Segoe UI", 10)
     app.setFont(font)
 
-    global service
+    global service  # pylint: disable=global-statement
     try:
         key = load_or_create_key()
         init_fernet(key)

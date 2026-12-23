@@ -10,7 +10,7 @@ from app.database.queries import SQL_CREATE_TABLE
 
 _DB_MODE = 0o600
 
-_conn: sqlite3.Connection | None = None
+_conn: sqlite3.Connection | None = None  # pylint: disable=invalid-name
 
 
 def _create_db_file() -> None:
@@ -47,9 +47,10 @@ def _ensure_db_permissions() -> None:
         if not os.path.lexists(name):
             continue
         try:
+            nofollow = getattr(os, "O_NOFOLLOW", 0)
             fd = os.open(
                 name,
-                os.O_RDWR | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0),
+                os.O_RDWR | nofollow | getattr(os, "O_CLOEXEC", 0),
             )
         except OSError:
             # Symlink or unreadable file: leave it alone; sqlite will fail
@@ -71,7 +72,7 @@ def db() -> Generator[sqlite3.Connection, None, None]:
     database and every WAL/SHM sidecar SQLite creates from it are
     owner-readable/writable only.
     """
-    global _conn
+    global _conn  # pylint: disable=global-statement
     if _conn is None:
         _create_db_file()
         _ensure_db_permissions()

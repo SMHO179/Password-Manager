@@ -7,7 +7,7 @@ always detected at decryption time.
 
 from cryptography.fernet import Fernet, InvalidToken
 
-_fernet: Fernet | None = None
+_fernet: Fernet | None = None  # pylint: disable=invalid-name
 
 
 class EncryptionError(Exception):
@@ -28,7 +28,7 @@ def init_fernet(key: bytes) -> None:
 
     Raises EncryptionError when the key is not a valid Fernet key.
     """
-    global _fernet
+    global _fernet  # pylint: disable=global-statement
     try:
         _fernet = Fernet(key)
     except (ValueError, TypeError) as exc:
