@@ -4,7 +4,7 @@ This guide covers setting up a local development environment, running the applic
 
 ## Prerequisites
 
-- Python 3.10 or newer. The Pylint workflow runs on Python 3.11, 3.12, and 3.13.
+- Python 3.10 or newer. The Pylint and Pytest workflows run on Python 3.11, 3.12, and 3.13 on Ubuntu.
 - Git, for cloning the repository and for the repository hygiene tests.
 - SQLite is used through Python's built-in `sqlite3` module; no separate server is required.
 
@@ -106,36 +106,40 @@ python -m pytest tests/test_gui.py
 | `tests/test_database_permissions.py` | `0600` permissions for new and existing databases and WAL/SHM sidecars under several umasks. |
 | `tests/test_decryption_integrity.py` | Fernet roundtrip, tampered/truncated/garbage/wrong-key tokens, uninitialized cipher failure, end-to-end service integrity errors. |
 | `tests/test_cli_flows.py` | Cancelling prompts, no secret echo, password generation length/alphabet/clamping. |
-| `tests/test_gui.py` | Tampered-entry warnings on view/edit, non-numeric ID handling, control-character stripping, valid decryption. Skipped when PyQt6 is unavailable. |
+| `tests/test_gui.py` | Tampered-entry warnings on view/edit, non-numeric ID handling, control-character stripping, valid decryption. Requires PyQt6; skipped locally when it is unavailable, but GUI dependencies are installed and verified in CI. |
 | `tests/test_terminal_injection.py` | Rich markup and ANSI/OSC injection handling, bidi override stripping, benign rows still rendering. |
 | `tests/test_repo_hygiene.py` | No vault/key artifacts tracked, `.gitignore` coverage, no Fernet-key-shaped material in tracked files, no secret artifacts in the worktree. |
 
 ### Test caveats
 
-- **GUI tests:** `tests/test_gui.py` calls `pytest.importorskip("PyQt6.QtWidgets")` and sets `QT_QPA_PLATFORM` to `offscreen` if it is not already set. Without PyQt6 the file is skipped.
+- **GUI tests:** `tests/test_gui.py` calls `pytest.importorskip("PyQt6.QtWidgets")` and sets `QT_QPA_PLATFORM` to `offscreen` if it is not already set. Without PyQt6 the file is skipped locally. The Pytest workflow installs `requirements-gui.txt`, sets `QT_QPA_PLATFORM=offscreen`, and runs an explicit `PyQt6.QtWidgets` import check before pytest so a missing GUI dependency fails the job instead of silently skipping `test_gui.py`.
 - **Fixtures:** `tests/conftest.py` redirects `KEY_FILE` and `DB_NAME` into pytest temporary directories so tests do not use a real vault or key. End-to-end tests run `main.py` with `cwd` set to a temporary directory.
 - **Repository hygiene:** `tests/test_repo_hygiene.py` calls Git and expects a Git checkout. It also asserts that `vault.db`, `vault.db-wal`, `vault.db-shm`, and `secret.key` do not exist in the repository working tree. If you ran the app in the repository root, move or remove those ignored runtime files before running the suite.
-- **Platform behavior:** Permission, symlink, and FIFO tests target POSIX semantics. `test_key_file_not_group_or_world_accessible` is explicitly skipped on `win32`; other permission-related tests are not platform-skipped, so Windows results can differ from Linux/macOS results.
+- **Platform behavior:** Permission, symlink, and FIFO tests target POSIX semantics. `test_key_file_not_group_or_world_accessible` is explicitly skipped on `win32`; other permission-related tests are not platform-skipped, so Windows results can differ from Linux/macOS results. The CI test matrix therefore runs on `ubuntu-latest` only; Windows and macOS are not covered by the Pytest workflow.
 
 ## Linting and CI
 
-The repository has three GitHub Actions workflows in `.github/workflows/`:
+The repository has four GitHub Actions workflows in `.github/workflows/`:
 
 | Workflow | Trigger | What it does |
 |:--|:--|:--|
+| `pytest.yml` | `push`, `pull_request` | On Ubuntu (`ubuntu-latest`) with Python 3.11, 3.12, and 3.13, installs `requirements-gui.txt` and `pytest`, verifies `PyQt6.QtWidgets` can be imported, and runs `python -m pytest` with `QT_QPA_PLATFORM=offscreen`. |
 | `pylint.yml` | `push`, `pull_request` | On Ubuntu with Python 3.11, 3.12, and 3.13, installs `requirements.txt` and `pylint`, then runs `pylint $(git ls-files '*.py')`. |
 | `release.yml` | Tags matching `v*` | Creates a zip archive excluding `.git`, `.github`, `__pycache__`, and `.venv`, then creates a GitHub Release with generated notes and the archive attached. |
 | `stale.yml` | Daily schedule (`28 5 * * *`) and manual dispatch | Marks inactive issues/PRs stale after 30 days and closes them after 7 more days. |
 
-There is **no workflow that runs `pytest`**, and `pytest`/`pylint` are not pinned in the project requirement files. Run tests and lint locally before opening a pull request:
+The Pytest workflow targets Linux/Ubuntu only, matching the POSIX expectations of the permission and symlink tests described above. `pytest` and `pylint` are installed by the workflows but are not pinned in the project requirement files.
+
+Run the same checks locally before opening a pull request:
 
 ```bash
+pip install -r requirements-gui.txt pytest
 python -m pytest
 pip install pylint
 pylint $(git ls-files '*.py')
 ```
 
-This is the same command used by the Pylint workflow (Bash syntax).
+The Pylint command uses Bash syntax and matches the Pylint workflow.
 
 ## Contribution guidelines
 

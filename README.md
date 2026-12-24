@@ -83,7 +83,9 @@ Core dependencies are pinned in [requirements.txt](requirements.txt); the GUI ad
 
 ## Tests
 
-The repository includes a pytest suite covering CLI flows, GUI integrity handling, key and database permissions, decryption integrity, terminal injection, and repository hygiene. No GitHub Actions workflow currently runs the tests; run them locally:
+The repository includes a pytest suite covering CLI flows, GUI integrity handling, key and database permissions, decryption integrity, terminal injection, and repository hygiene. GitHub Actions runs `python -m pytest` on pushes and pull requests using Ubuntu and Python 3.11–3.13, with GUI dependencies installed and PyQt6 import verified so GUI tests are not silently skipped.
+
+Run the tests locally with:
 
 ```bash
 pip install -r requirements-gui.txt pytest
