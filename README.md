@@ -1,128 +1,296 @@
-# Password Manager
-![Stars](https://img.shields.io/github/stars/SMHO179/Password-Manager?style=flat)
-![Forks](https://img.shields.io/github/forks/SMHO179/Password-Manager?style=flat)
-![Issues](https://img.shields.io/github/issues/SMHO179/Password-Manager?style=flat)
-![License](https://img.shields.io/github/license/SMHO179/Password-Manager?style=flat)
-![Last Commit](https://img.shields.io/github/last-commit/SMHO179/Password-Manager?style=flat)
-![Repo Size](https://img.shields.io/github/repo-size/SMHO179/Password-Manager?style=flat)
-![Top Language](https://img.shields.io/github/languages/top/SMHO179/Password-Manager?style=flat)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue?style=flat&logo=python)
-![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=flat&logo=sqlite)
-![PyQt6](https://img.shields.io/badge/PyQt6-GUI-41CD52?style=flat&logo=qt)
-![Rich](https://img.shields.io/badge/Rich-CLI-black?style=flat)
-![Fernet](https://img.shields.io/badge/Encryption-Fernet-success?style=flat)
+# 🔐 Password Manager
 
-A CLI and GUI password manager for securely storing and managing credentials with end-to-end encryption.
+<p align="center">
+  <strong>A simple, local-first password manager built with Python.</strong>
+  <br />
+  Manage your credentials through a rich terminal interface or a native desktop GUI.
+</p>
 
-## Demo
+<p align="center">
+  <a href="https://github.com/SMHO179/Password-Manager/stargazers">
+    <img src="https://img.shields.io/github/stars/SMHO179/Password-Manager?style=flat-square&logo=github&label=Stars" alt="GitHub Stars" />
+  </a>
+  <a href="https://github.com/SMHO179/Password-Manager/network/members">
+    <img src="https://img.shields.io/github/forks/SMHO179/Password-Manager?style=flat-square&logo=github&label=Forks" alt="GitHub Forks" />
+  </a>
+  <a href="https://github.com/SMHO179/Password-Manager/issues">
+    <img src="https://img.shields.io/github/issues/SMHO179/Password-Manager?style=flat-square&label=Issues" alt="Issues" />
+  </a>
+  <img src="https://img.shields.io/github/license/SMHO179/Password-Manager?style=flat-square&label=License" alt="License" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+</p>
 
-### CLI
+<p align="center">
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/Encryption-Fernet-2E8B57?style=flat-square" alt="Fernet" />
+  <img src="https://img.shields.io/badge/CLI-Rich-000000?style=flat-square" alt="Rich" />
+  <img src="https://img.shields.io/badge/GUI-PyQt6-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PyQt6" />
+</p>
 
-![CLI](assets/main.png)
+---
 
-### GUI
+## Overview
 
-![GUI](assets/main_gui.png)
+**Password Manager** is a lightweight credential management application written in Python.
+
+It provides two ways to interact with your password vault:
+
+- **CLI:** An interactive terminal interface powered by [Rich](https://github.com/Textualize/rich).
+- **GUI:** A desktop application built with [PyQt6](https://www.riverbankcomputing.com/software/pyqt/).
+
+Credentials are encrypted using Fernet before being stored in a local SQLite database. The application generates and manages its own encryption key.
+
+## Screenshots
+
+### Terminal Interface
+
+<p align="center">
+  <img src="assets/main.png" alt="Password Manager CLI" width="850" />
+</p>
+
+### Desktop Interface
+
+<p align="center">
+  <img src="assets/main_gui.png" alt="Password Manager GUI" width="850" />
+</p>
+
+---
 
 ## Features
 
-- **Encrypted storage** — Passwords are encrypted with Fernet before being persisted to a local SQLite database.
-- **Password generation** — Produces cryptographically secure random passwords of configurable length.
-- **Strength checker** — Rates password strength (Weak, Medium, Strong, Very Strong) in real time.
-- **Clipboard support** — Copies generated passwords to the system clipboard.
-- **Dual interface** — Terminal CLI with a `rich` UI, plus a native PyQt6 GUI.
-- **Full CRUD** — Add, list, edit, and delete credentials from the vault.
+| Feature | Description |
+|:--|:--|
+| 🔒 Encrypted Storage | Encrypts stored passwords using Fernet authenticated encryption. |
+| 🖥️ Dual Interface | Use either the Rich-powered CLI or PyQt6 desktop application. |
+| 🎲 Password Generator | Generate cryptographically secure random passwords. |
+| 📊 Password Strength | Evaluate password strength with four rating levels. |
+| 📋 Clipboard Support | Copy generated passwords to your clipboard. |
+| 🗂️ Credential Management | Add, view, edit, list and delete saved credentials. |
+| 🛡️ Key Protection | Restricts encryption key file permissions on Unix-like systems. |
+| 💾 Local Database | Store encrypted credentials in a SQLite database. |
 
-## Requirements
+---
 
-- Python 3.10+
-- SQLite3 (bundled with Python)
+## Tech Stack
 
-## Installation
+| Technology | Purpose |
+|:--|:--|
+| Python 3.10+ | Core application |
+| SQLite | Local data storage |
+| Cryptography / Fernet | Authenticated encryption |
+| Rich | Terminal interface |
+| PyQt6 | Desktop GUI |
+| Pyperclip | Clipboard integration |
 
-Clone the repository and install dependencies:
+---
+
+## Getting Started
+
+### Requirements
+
+- Python 3.10 or newer
+- pip
+- SQLite3 (included with Python)
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/SMohammad-Molanezhad/password-manager.git
-cd password-manager
-python -m venv .venv
+git clone https://github.com/SMHO179/Password-Manager.git
+cd Password-Manager
+```
+
+### 2. Create a virtual environment
+
+**Linux / macOS**
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
+```
+
+**Windows (PowerShell)**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+Choose the dependencies for your preferred interface.
+
+**CLI**
+
+```bash
 pip install -r requirements.txt
 ```
 
-For the GUI version, also install `PyQt6`:
+**GUI**
 
 ```bash
 pip install -r requirements-gui.txt
 ```
 
+---
+
 ## Usage
 
-Start the CLI:
+### Command Line Interface
+
+Launch the terminal application:
 
 ```bash
 python main.py
 ```
 
-The encryption key is created automatically on first run. To regenerate the key, use:
+Display the application version:
 
 ```bash
-python generate_key.py
+python main.py --version
 ```
 
-The interactive menu lets you:
+The interactive menu provides access to:
 
-1. Add a new credential
-2. List all stored credentials
-3. Delete a credential by ID
+1. Add a credential
+2. List saved credentials
+3. Delete a credential
 4. Edit an existing credential
-5. Generate a secure password
+5. Generate a password
 6. Exit
 
-### GUI
+### Desktop GUI
+
+Launch the graphical application:
 
 ```bash
 python main_gui.py
 ```
 
+The GUI provides dedicated sections for adding credentials, managing the vault and generating passwords.
+
+---
+
 ## Project Structure
 
-```
+```text
 Password-Manager/
+│
 ├── app/
-│   ├── cli/              # Terminal UI (menus, prompts, panels)
-│   ├── crypto/           # Fernet encryption & key management
-│   ├── database/         # SQLite connection, queries, repository
-│   ├── gui/              # PyQt6 GUI window and widgets
-│   ├── services/         # Business logic (password gen & service)
-│   └── utils/            # Clipboard, helpers, strength checker
-├── main.py               # CLI entry point
-├── main_gui.py           # GUI entry point
-├── generate_key.py       # Standalone key generator
-├── vault.db              # Encrypted credential store
-├── secret.key            # Encryption key (not tracked in git)
-└── requirements.txt      # Core dependencies
+│   ├── cli/                 # Terminal interface
+│   │   ├── menu.py
+│   │   ├── panels.py
+│   │   └── prompts.py
+│   │
+│   ├── crypto/               # Encryption and key management
+│   │   ├── encryption.py
+│   │   └── key_manager.py
+│   │
+│   ├── database/             # SQLite database layer
+│   │   ├── connection.py
+│   │   ├── queries.py
+│   │   └── repository.py
+│   │
+│   ├── services/             # Application business logic
+│   │   ├── password_generator.py
+│   │   └── password_service.py
+│   │
+│   ├── utils/                # Shared utilities
+│   │   ├── clipboard.py
+│   │   ├── helpers.py
+│   │   └── password_strength.py
+│   │
+│   └── config.py
+│
+├── assets/                   # README screenshots
+├── tests/                    # Automated tests
+│
+├── main.py                   # CLI entry point
+├── main_gui.py               # GUI entry point
+├── generate_key.py           # Encryption key generator
+│
+├── requirements.txt
+├── requirements-gui.txt
+├── .gitignore
+└── LICENSE
 ```
+
+---
 
 ## Configuration
 
-Settings are defined in `app/config.py`:
+Application settings are defined in `app/config.py`.
 
-| Constant   | Purpose                        |
-|------------|--------------------------------|
-| `VERSION`  | Application version           |
-| `DB_NAME`  | SQLite database file path     |
-| `KEY_FILE` | Encryption key file path      |
-| `STYLE`    | Rich terminal colour theme    |
+| Constant | Description |
+|:--|:--|
+| `VERSION` | Application version |
+| `DB_NAME` | SQLite database location |
+| `KEY_FILE` | Encryption key location |
+| `STYLE` | Rich terminal color configuration |
 
-Edit this file to adjust defaults.
+You can modify these values to customize the application's defaults.
 
-## Security Notes
+---
 
-- The encryption key (`secret.key`) is stored in the working directory. **Back it up securely** — losing it makes stored passwords irrecoverable.
-- Add `secret.key` and `vault.db` to `.gitignore` before sharing the repository.
-- Key file permissions are set to `0600` on Unix automatically.
+## Running Tests
+
+The project includes automated tests for application behavior, database permissions, encryption integrity, key file security and CLI/GUI flows.
+
+Install the GUI dependencies and pytest:
+
+```bash
+pip install -r requirements-gui.txt pytest
+```
+
+Run the test suite:
+
+```bash
+python -m pytest
+```
+
+---
+
+## Security
+
+Security is an important part of this project. However, this application should not be considered a professionally audited password manager.
+
+A few important considerations:
+
+- **Encryption:** Stored passwords are encrypted using Fernet authenticated encryption.
+- **Key storage:** The encryption key is stored locally in `secret.key`.
+- **Key permissions:** On Unix-like systems, the key file is restricted to owner-only access (`0600`).
+- **Backups:** Keep a secure backup of your encryption key. Without it, existing encrypted credentials cannot be recovered.
+- **Git protection:** The encryption key and database are excluded from version control through `.gitignore`.
+
+> [!CAUTION]
+> The encryption key is stored separately from the encrypted database, but both files may reside on the same machine. Anyone who obtains both files may be able to access the stored credentials. Keep your key protected and never commit it to a public repository.
+
+> [!IMPORTANT]
+> `generate_key.py` does not overwrite an existing key. The application automatically creates a key on first launch if one does not already exist. Never replace or delete an existing key if you need access to your current vault.
+
+---
+
+## Contributing
+
+Contributions, bug reports and feature suggestions are welcome.
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Make your changes.
+4. Run the test suite.
+5. Open a pull request.
+
+For bugs and suggestions, feel free to use [GitHub Issues](https://github.com/SMHO179/Password-Manager/issues).
+
+---
 
 ## License
 
-[MIT](LICENSE)
+This project is licensed under the [MIT License](LICENSE).
+
+---
+
+<p align="center">
+  <sub>Built with Python and a focus on simplicity.</sub>
+  <br />
+  <a href="https://github.com/SMHO179/Password-Manager">GitHub Repository</a>
+</p>
